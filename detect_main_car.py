@@ -57,6 +57,31 @@ def die(msg: str, code: int = 2) -> None:
     sys.exit(code)
 
 
+def load_local_env(path: Path) -> None:
+    if not path.is_file():
+        return
+
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].lstrip()
+        if "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+        if not key or key in os.environ:
+            continue
+
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+            value = value[1:-1]
+
+        os.environ[key] = value
+
+
 def clamp_wait(wait_s: int) -> int:
     # Replicate requires Prefer: wait=n where n is 1..60.
     return max(1, min(60, int(wait_s)))
@@ -241,6 +266,8 @@ def pick_main_car(cars: List[BBox], img_w: int, img_h: int) -> BBox:
 
 
 def main() -> None:
+    load_local_env(Path(__file__).resolve().with_name(".env"))
+
     ap = argparse.ArgumentParser()
     ap.add_argument("image_path", help="Path to local image (jpg/png/webp/...)")
     ap.add_argument("--version", default=DEFAULT_VERSION, help="Replicate model version SHA")

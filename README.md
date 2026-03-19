@@ -6,7 +6,7 @@ It uses plain HTTP with the Replicate API. No Replicate SDK is required.
 
 ## What this script is for
 
-Use [`detect_main_car.py`](/Users/antropov/Desktop/avt_car_bbox_replicate/detect_main_car.py) when you want to:
+Use [`detect_main_car.py`](./detect_main_car.py) when you want to:
 
 - detect cars in a local image using a hosted YOLO model on Replicate
 - select a single best car candidate from multiple detections
@@ -46,7 +46,7 @@ In practice, this means the largest visible car usually wins, and center positio
 - the `requests` package
 - the `Pillow` package if you want automatic image-size detection and `--draw-output`
 
-This repository already pins Python `3.11.8` in [`.tool-versions`](/Users/antropov/Desktop/avt_car_bbox_replicate/.tool-versions), and the instructions below use the same version with `pyenv`.
+This repository already pins Python `3.11.8` in [`.tool-versions`](./.tool-versions), and the instructions below use the same version with `pyenv`.
 
 ## Setup with pyenv
 
@@ -58,11 +58,9 @@ On macOS with Homebrew:
 brew install pyenv
 ```
 
-Add this to `~/.zshrc` if you do not already have pyenv initialized:
+Add pyenv initialization to your shell startup file if you do not already have it configured, for example `.zshrc`:
 
 ```bash
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 eval "$(pyenv init - zsh)"
 ```
 
@@ -96,48 +94,56 @@ pip install Pillow
 
 ## Configure the Replicate token
 
-Export your token before running the script:
+Create a local `.env` file in the project root:
 
 ```bash
-export REPLICATE_API_TOKEN=r8_your_token_here
+cp .env.example .env
 ```
+
+Then set your token:
+
+```env
+REPLICATE_API_TOKEN=r8_your_token_here
+```
+
+The script loads `.env` automatically. A shell export still works too, and will override `.env` if both are set.
 
 ## Usage
 
 Basic command:
 
 ```bash
-python detect_main_car.py /path/to/image.jpg
+python detect_main_car.py ./image.jpg
 ```
 
 Recommended command when you know the image dimensions:
 
 ```bash
-python detect_main_car.py /path/to/image.jpg --img-width 1920 --img-height 1080
+python detect_main_car.py ./image.jpg --img-width 1920 --img-height 1080
 ```
 
 Write an output image with a red rectangle around the detected main car:
 
 ```bash
-python detect_main_car.py /path/to/b1.jpg --draw-output
+python detect_main_car.py ./b1.jpg --draw-output
 ```
 
 That will write:
 
 ```text
-/path/to/b1.bbox.jpg
+./b1.bbox.jpg
 ```
 
 You can also provide a custom output path:
 
 ```bash
-python detect_main_car.py /path/to/b1.jpg --draw-output /tmp/b1-marked.jpg
+python detect_main_car.py ./b1.jpg --draw-output ./tmp/b1-marked.jpg
 ```
 
 Example with custom timeouts:
 
 ```bash
-python detect_main_car.py /path/to/image.jpg \
+python detect_main_car.py ./image.jpg \
   --img-width 1920 \
   --img-height 1080 \
   --wait 60 \
@@ -148,7 +154,7 @@ python detect_main_car.py /path/to/image.jpg \
 
 ## Command-line arguments
 
-[`detect_main_car.py`](/Users/antropov/Desktop/avt_car_bbox_replicate/detect_main_car.py) accepts:
+[`detect_main_car.py`](./detect_main_car.py) accepts:
 
 - `image_path`: path to the local image file
 - `--version`: Replicate model version SHA to use
@@ -172,9 +178,7 @@ python detect_main_car.py /path/to/image.jpg \
 ## Example workflow
 
 ```bash
-cd /Users/antropov/Desktop/avt_car_bbox_replicate
 pyenv local 3.11.8
 source .venv/bin/activate
-export REPLICATE_API_TOKEN=r8_your_token_here
 python detect_main_car.py ./car.jpg --img-width 1920 --img-height 1080
 ```
